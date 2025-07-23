@@ -82,5 +82,12 @@ public class Supplier {
     public void setCuil(String cuil) {
         this.cuil = cuil;
     }
-    
+
+    public List<Product> getProducts() {
+        return products;
+    }
+
+    public void setProducts(List<Product> products) {
+        this.products = products;
+    }
 }
