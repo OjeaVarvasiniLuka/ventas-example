@@ -19,6 +19,8 @@ public class Promotion {
     private String bank;
     @Column(name = "perc_discount")
     private int percDiscount;
+    @Column(name = "description")
+    private String description;
 
     public Promotion(){
         //Constructor vacio
@@ -48,4 +50,11 @@ public class Promotion {
         this.percDiscount = percDiscount;
     }
     
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description){
+        this.description = description;
+    }
 }

@@ -1,7 +1,7 @@
 package com.nous.ventas_nous.model;
 
+import java.time.LocalDate;
 import java.util.List;
-
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -33,7 +33,7 @@ public abstract class Sale {
     @Column(name = "total_payed")
     private double totalPayed;
     @ManyToOne(optional = true)
-    @JoinColumn(name = " promotion_id")
+    @JoinColumn(name = "promotion_id")
     private Promotion appliedProm;
     @OneToMany(mappedBy = "sale")
     private List<Payment> payMethods;
@@ -43,6 +43,8 @@ public abstract class Sale {
     joinColumns = @JoinColumn(name = "sale_id"),
     inverseJoinColumns = @JoinColumn(name = "product_id"))
     private List<Product> products;
+    @Column
+    private LocalDate date;
 
     public Long getId() {
         return id;
@@ -52,11 +54,11 @@ public abstract class Sale {
         this.id = id;
     }
 
-    private double getTotal(){
+    public double getTotal(){
         return total;
     }
 
-    private void setTotal(double total){
+    public void setTotal(double total){
         this.total = total;
     }
 
@@ -92,4 +94,11 @@ public abstract class Sale {
         this.products = products;
     }
     
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
 }

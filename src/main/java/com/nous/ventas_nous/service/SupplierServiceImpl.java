@@ -16,19 +16,19 @@ import com.nous.ventas_nous.model.dto.suppliers.SupplierUpdateDto;
 import com.nous.ventas_nous.repository.SupplierRepository;
 
 @Service
-public class SupplierServiceImp implements SupplierService{
+public class SupplierServiceImpl implements SupplierService {
 
     @Autowired
     private SupplierRepository supplierRepository;
 
-    @Autowired SupplierMapper supplierMapper;
+    @Autowired
+    private SupplierMapper supplierMapper;
 
     @Override
-    public void createSupplier(SupplierCreateDto supplierDto){
-        if(supplierRepository.existsByCuil(supplierDto.getCuil())) {
+    public void createSupplier(SupplierCreateDto supplierDto) {
+        if (supplierRepository.existsByCuil(supplierDto.getCuil())) {
             throw new ResourceNotFoundException("Ya existe un proveedor con el CUIL " + supplierDto.getCuil());
-        }
-        else{
+        } else {
             supplierRepository.save(supplierMapper.convertToSupplier(supplierDto));
         }
     }
@@ -36,26 +36,25 @@ public class SupplierServiceImp implements SupplierService{
     @Override
     public List<SupplierResponseDto> getAllSuppliers() {
         return supplierRepository.findAll()
-        .stream()
-        .map(supplierMapper::convertToResponseDto)
-        .toList();
+                .stream()
+                .map(supplierMapper::convertToResponseDto)
+                .toList();
     }
 
     @Override
     public List<SupplierResponseDto> searchSuppliers(String name, String alias) {
         return supplierRepository.findByNameContainingIgnoreCaseAndAliasContainingIgnoreCase(
                 name != null ? name : "",
-                alias != null ? alias : ""
-            )
-            .stream()
-            .map(supplierMapper::convertToResponseDto)
-            .toList();
+                alias != null ? alias : "")
+                .stream()
+                .map(supplierMapper::convertToResponseDto)
+                .toList();
     }
 
     @Override
     public SupplierResponseDto updateSupplier(Long id, SupplierUpdateDto dto) {
         Supplier supplier = supplierRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Proveedor con ID " + id + " no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Proveedor con ID " + id + " no encontrado"));
 
         if (supplierRepository.existsByCuilAndIdNot(dto.getCuil(), id)) {
             throw new BusinessException("Ya existe otro proveedor con el CUIL: " + dto.getCuil());
@@ -74,15 +73,13 @@ public class SupplierServiceImp implements SupplierService{
     @Override
     public void deleteSupplier(Long id) {
         Supplier supplier = supplierRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Proveedor con ID " + id + " no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Proveedor con ID " + id + " no encontrado"));
 
         if (!supplier.getProducts().isEmpty()) {
             throw new BusinessException("No se puede eliminar el proveedor porque tiene productos asociados.");
         }
-            
+
         supplierRepository.delete(supplier);
     }
-
-    
 
 }

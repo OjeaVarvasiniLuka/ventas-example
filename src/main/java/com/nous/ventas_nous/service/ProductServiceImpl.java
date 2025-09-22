@@ -3,6 +3,7 @@ package com.nous.ventas_nous.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,9 +16,12 @@ import com.nous.ventas_nous.model.State;
 import com.nous.ventas_nous.model.Supplier;
 import com.nous.ventas_nous.model.dto.products.ProductCreateDto;
 import com.nous.ventas_nous.model.dto.products.ProductResponseDto;
+import com.nous.ventas_nous.model.dto.products.ProductSearchDto;
 import com.nous.ventas_nous.model.dto.products.ProductUpdateDto;
 import com.nous.ventas_nous.repository.ProductRepository;
 import com.nous.ventas_nous.repository.SupplierRepository;
+
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class ProductServiceImpl implements ProductService{
@@ -41,11 +45,29 @@ public class ProductServiceImpl implements ProductService{
     @Override
     public List<ProductResponseDto> getAllProducts(){
         List<ProductResponseDto> dtos = new ArrayList<ProductResponseDto>();
-        for(Product p: productRepository.findAll()){
+        for(Product p: productRepository.findAllOrderedByCustomCode()){
             dtos.add(productMapper.convertToResponseDto(p));
         }
         return dtos;
     }
+
+    @Override
+    public List<ProductResponseDto> searchProducts(ProductSearchDto filters) {
+        List<Product> productosFiltrados = productRepository.findByFilters(
+            filters.getDescription(),
+            filters.getBrand(),
+            filters.getSize(),
+            filters.getMinPrice(),
+            filters.getMaxPrice(),
+            filters.getMinCost(),
+            filters.getMaxCost()
+        );
+
+        return productosFiltrados.stream()
+                .map(productMapper::convertToResponseDto)
+                .collect(Collectors.toList());
+    }
+
 
     @Override
     public ProductResponseDto updateProduct(Long id, ProductUpdateDto productDto){
@@ -116,6 +138,20 @@ public class ProductServiceImpl implements ProductService{
         }
     }
 
+    @Override
+    public ProductResponseDto getByCode(String code) {
+        Product product = productRepository.findByCode(code)
+            .orElseThrow(() -> new ResourceNotFoundException("Producto con código " + code + " no encontrado"));
+
+        return productMapper.convertToResponseDto(product);
+    }
+
+    public List<ProductResponseDto> getAvailableProducts() {
+        List<Product> availableProducts = productRepository.findByState(State.Available);
+        return availableProducts.stream()
+                .map(productMapper::convertToResponseDto)
+                .collect(Collectors.toList());
+    }
 
 
 }
