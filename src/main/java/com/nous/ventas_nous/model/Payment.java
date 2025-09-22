@@ -28,12 +28,24 @@ public abstract class Payment {
     @JoinColumn(name = "sale_id")
     private Sale sale;
 
-    private double getTotal(){
+    public Long getId(){
+        return id;
+    }
+
+    public double getTotal(){
         return total;
     }
 
-    private void setTotal(double total){
+    public void setTotal(double total){
         this.total = total;
+    }
+
+    public Sale getSale(){
+        return sale;
+    }
+
+    public void setSale(Sale sale){
+        this.sale = sale;
     }
     
 

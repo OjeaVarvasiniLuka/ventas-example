@@ -25,8 +25,8 @@ public class Debt {
     @Column
     private double amount;
     @ManyToOne
-    @JoinColumn(name = "cliente_id")
-    private Client client;
+    @JoinColumn(name = "client_id")
+    private Customer client;
     @OneToOne(optional = true)
     @JoinColumn(name = "sale_id", unique = true)
     private Sale owedSale;
@@ -59,11 +59,11 @@ public class Debt {
         this.amount = amount;
     }
     
-    public Client getClient() {
+    public Customer getClient() {
         return client;
     }
     
-    public void setClient(Client client) {
+    public void setClient(Customer client) {
         this.client = client;
     }
     
